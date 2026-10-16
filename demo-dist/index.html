@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>ডাক্তার সাব সাব — চ্যাট ইঞ্জিন পরীক্ষা</title>
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body {
+        margin: 0; padding: 0; background: #f1f5f9; color: #0f172a;
+        font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      }
+      .wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+      header {
+        background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff;
+        padding: 14px 16px; position: sticky; top: 0; z-index: 5;
+      }
+      header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+      header p { margin: 4px 0 0; font-size: 11.5px; opacity: .92; line-height: 1.5; }
+      .badge {
+        display: inline-block; background: rgba(255,255,255,.22); border-radius: 999px;
+        padding: 2px 9px; font-size: 10.5px; margin-bottom: 6px;
+      }
+      #chat { flex: 1; padding: 14px 12px 8px; overflow-y: auto; }
+      .msg { display: flex; margin-bottom: 12px; }
+      .msg.user { justify-content: flex-end; }
+      .bubble {
+        max-width: 88%; padding: 11px 13px; border-radius: 16px; font-size: 14.5px;
+        line-height: 1.75; white-space: pre-wrap; word-break: break-word;
+      }
+      .user .bubble { background: #0f766e; color: #fff; border-bottom-right-radius: 5px; }
+      .ai .bubble { background: #fff; border: 1px solid #e2e8f0; border-bottom-left-radius: 5px; }
+      .ai .bubble strong { color: #0f172a; font-weight: 700; }
+      .ai.emergency .bubble { background: #fef2f2; border-color: #fca5a5; }
+      .warning { color: #b91c1c; font-weight: 700; }
+      .internals {
+        font-size: 10.5px; color: #64748b; margin: 4px 4px 0; line-height: 1.6;
+        background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 5px 8px;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 12px 10px; }
+      .chip {
+        background: #fff; border: 1px solid #99f6e4; color: #0f766e; border-radius: 999px;
+        padding: 7px 12px; font-size: 12.5px; font-family: inherit;
+      }
+      .chip.red { border-color: #fecaca; color: #b91c1c; }
+      #compose {
+        position: sticky; bottom: 0; background: #fff; border-top: 1px solid #e2e8f0;
+        padding: 9px 10px; display: flex; gap: 8px; align-items: flex-end;
+      }
+      #text {
+        flex: 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 11px 12px;
+        font-size: 15px; font-family: inherit; resize: none; max-height: 110px; line-height: 1.5;
+      }
+      #send {
+        background: #0f766e; color: #fff; border: 0; border-radius: 12px;
+        padding: 12px 16px; font-size: 15px; font-weight: 700; font-family: inherit;
+      }
+      #send:disabled { opacity: .5; }
+      .lead {
+        background: #fff; border: 1px solid #99f6e4; border-radius: 14px; padding: 12px;
+        margin-bottom: 12px; font-size: 13.5px; line-height: 1.7;
+      }
+      .lead input[type="text"], .lead input[type="tel"] {
+        width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 9px 10px;
+        margin: 6px 0; font-size: 14.5px; font-family: inherit;
+      }
+      .lead label { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; color: #475569; }
+      .lead button {
+        width: 100%; margin-top: 8px; background: #0f766e; color: #fff; border: 0;
+        border-radius: 10px; padding: 11px; font-size: 14.5px; font-weight: 700; font-family: inherit;
+      }
+      .note { font-size: 11px; color: #64748b; padding: 8px 14px 16px; line-height: 1.7; text-align: center; }
+      .ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-CVJ1nC5U.js"></script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="badge">পরীক্ষামূলক পাতা · কিছুই সেভ হয় না</span>
+        <h1>🩺 ডাক্তার সাব সহকারী <span style="font-weight:400;font-size:12px">(নতুন চ্যাট ইঞ্জিন)</span></h1>
+        <p>লক্ষণ লিখুন → বিনামূল্যে দেখুন কোন ডাক্তারের কাছে যেতে হবে আর প্রাথমিকভাবে কী করবেন।</p>
+      </header>
+
+      <div id="chat"></div>
+
+      <div class="chips" id="chips">
+        <button class="chip" data-t="৩ দিন ধরে জ্বর ১০১ ডিগ্রি আর মাথা ব্যথা">৩ দিন ধরে জ্বর</button>
+        <button class="chip" data-t="আমি গর্ভবতী, ২ দিন ধরে জ্বর">গর্ভবতী মায়ের জ্বর</button>
+        <button class="chip" data-t="আমার বাচ্চার বয়স ২ মাস, জ্বর ১০০">২ মাসের বাচ্চার জ্বর</button>
+        <button class="chip red" data-t="বুকে তীব্র ব্যথা আর শ্বাস নিতে কষ্ট">বুকে ব্যথা + শ্বাসকষ্ট</button>
+        <button class="chip" data-t="৩ দিন ধরে পাতলা পায়খানা আর বমি">ডায়রিয়া ও বমি</button>
+        <button class="chip" data-t="কলার ব্যথায় ৫০০ মি.গ্রা. নাপা খাব?">নাপা খাওয়া যাবে?</button>
+      </div>
+
+      <div id="compose">
+        <textarea id="text" rows="1" placeholder="আপনার সমস্যা লিখুন… (যেমন: কোমরে ব্যথা ২ দিন ধরে)"></textarea>
+        <button id="send">পাঠান</button>
+      </div>
+
+      <div class="note">
+        এটি পরীক্ষার পাতা — কোনো তথ্য সেভ হচ্ছে না, কোনো ডেটাবেসে লেখা হচ্ছে না।<br />
+        AI-এর ভাষা (Gemini) এখনো যোগ করা হয়নি, তাই শহরের নিয়মভিত্তিক ইঞ্জিনের উত্তর দেখছেন — ঔষধের নিরাপত্তা নিয়মগুলো যাচাই করাই এই পাতার উদ্দেশ্য।
+      </div>
+    </div>
+  </body>
+</html>

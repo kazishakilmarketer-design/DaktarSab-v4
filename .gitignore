@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+dist/
+*.jks
+*.pem
+*.keystore
+*credential*
+*secret*
+*.db
+data/
